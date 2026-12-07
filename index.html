@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Leaflet preview</title>
+  <title>CS立体図 - 地図切り替え</title>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin=""/>
@@ -14,14 +14,46 @@
 <body>
   <div id="map"></div>
   <script>
-    var map = L.map('map', {attributionControl: false}).setView([35.717, 138.13], 14);
-    L.control.attribution({prefix: false}).addTo(map);
-    var tilesource_layer = L.tileLayer('./{z}/{x}/{y}.png', {
+    // 1. 背景地図（国土地理院の標準地図・航空写真）を定義
+    var gsiStd = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+      attribution: "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank'>地理院タイル</a>",
+      maxZoom: 18
+    });
+
+    var gsiPhoto = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', {
+      attribution: "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank'>地理院タイル</a>",
+      maxZoom: 18
+    });
+
+    // 2. CS立体図レイヤーを定義（背景が見えるように少し透過させる場合は opacity: 0.7 などに変更）
+    var csMap = L.tileLayer('./{z}/{x}/{y}.png', {
       minZoom: 10,
       maxZoom: 18,
       tms: false,
+      opacity: 0.85,
       attribution: 'Created by QGIS'
-    }).addTo(map);
+    });
+
+    // 3. 地図の初期表示（標準地図＋CS立体図を重ねた状態で起動）
+    var map = L.map('map', {
+      center: [35.717, 138.13],
+      zoom: 14,
+      layers: [gsiStd, csMap],
+      attributionControl: false
+    });
+
+    L.control.attribution({prefix: false}).addTo(map);
+
+    // 4. 右上の切り替えメニューを追加
+    var baseMaps = {
+      "地理院 標準地図": gsiStd,
+      "地理院 航空写真": gsiPhoto
+    };
+    var overlayMaps = {
+      "CS立体図": csMap
+    };
+
+    L.control.layers(baseMaps, overlayMaps, { collapsed: false }).addTo(map);
   </script>
 </body>
 </html>
